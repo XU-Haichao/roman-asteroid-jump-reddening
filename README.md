@@ -15,7 +15,7 @@ python3 scripts/p2_v49_letter.py
 python3 scripts/verify.py
 ```
 
-- `scripts/p2_v49_letter.py` reproduces Figures 1--4 (`apjl/f1.pdf` through `apjl/f4.pdf`), regenerates the shared-read summary and single-exposure omission tables in `data/v49/`, and prints the main numerical results from the supplied measurement and simulation tables.
+- `scripts/p2_v49_letter.py` reproduces Figures 1--5 (`apjl/f1.pdf` through `apjl/f5.pdf`), regenerates the shared-read summary and single-exposure omission tables in `data/v49/`, and prints the main numerical results from the supplied measurement and simulation tables.
 - `scripts/verify.py` independently verifies all 650 single-exposure omissions, reconstructs the two-band color selection and illustrative spectroscopic target selection (71 securely matched asteroids; 62 vs. 4) from individual epochs, and checks the shared-read, read-averaging, co-exposed stationary-source, and pointing-jitter statistics.
 - Verify file integrity before running with:
 
