@@ -132,7 +132,7 @@ for col,(nm,_,lam,hvec) in enumerate(rgb_bands):
             sp.set_visible(True);sp.set_linewidth(.7)
         if row_i==0:
             ax_s.set_title(f'{nm} ({lam:.2f} '+r'$\mu$m)',fontsize=7.9,fontweight='bold',color='.18',pad=3.5)
-            ax_s.text(.96,.08,f'\u2212{dm_map[nm]:.2f} mag',transform=ax_s.transAxes,color='white',fontsize=7.0,
+            ax_s.text(.96,.08,f'+{dm_map[nm]:.2f} mag',transform=ax_s.transAxes,color='white',fontsize=7.0,
                       ha='right',va='bottom',bbox=dict(boxstyle='round,pad=0.16',fc='black',ec='none',alpha=.72))
         if col==0:
             ax_s.set_ylabel(rlab,fontsize=8.2,fontweight='bold',color='.15',labelpad=5)
