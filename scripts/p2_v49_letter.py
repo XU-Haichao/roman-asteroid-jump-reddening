@@ -9,6 +9,7 @@ from scipy.stats import spearmanr
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.patheffects as pe
 from p2_v49_checks import validate
 root=Path(__file__).resolve().parents[1]
 data=root/'data'
@@ -56,7 +57,7 @@ solar_sca03=pd.read_csv(data/'v45/p2_v45_solar_ab_18sca.csv').set_index('SCA').l
 sun_f={nm:10.**(-.4*(solar_sca03[nm]-solar_sca03['F106'])) for nm,*_ in rgb_bands}
 yy,xx=np.mgrid[:45,:45]
 border=np.ones((45,45),bool);border[10:35,10:35]=False
-al_def_b,al_nj_b={},{}
+al_def_b,al_nj_b,band_shifts={},{},{}
 rgb_def_lin=np.zeros((45,45,3),dtype=float)
 rgb_nj_lin=np.zeros((45,45,3),dtype=float)
 for i,(nm,flt,_,_) in enumerate(rgb_bands):
@@ -70,6 +71,7 @@ for i,(nm,flt,_,_) in enumerate(rgb_bands):
     v_tr=-(xx-22.)*np.sin(th)+(yy-22.)*np.cos(th)
     wt=np.clip(np.where((np.abs(u_tr)<=8.5)&(np.abs(v_tr)<=2.8),img_nj,0.),0.,None)
     dx=22.-(wt*xx).sum()/wt.sum();dy=22.-(wt*yy).sum()/wt.sum()
+    band_shifts[nm]=(dx,dy)
     al_nj_b[nm]=shift(np.nan_to_num(img_nj,nan=0.),shift=(dy,dx),order=1,mode='nearest')
     al_def_b[nm]=shift(np.nan_to_num(img_def,nan=0.),shift=(dy,dx),order=1,mode='nearest')
     for c_i in range(3):
@@ -97,6 +99,12 @@ fig.canvas.draw()
 bbox_a=ax_a.get_position()
 y_span=25.0*(bbox_a.height*fig.get_figheight())/(bbox_a.width*fig.get_figwidth())
 ylim_img=(22.0-y_span/2.0,22.0+y_span/2.0)
+dx87,dy87=band_shifts['F087']
+pts_spec=[
+    ((18+dx87,25+dy87),'o','#ff8a70','Early',(15.6,28.2)),
+    ((22+dx87,22+dy87),'s','#5cc8ff','Middle',(18.9,17.5)),
+    ((26+dx87,19+dy87),'^','#52e0b8','Late',(24.0,15.0)),
+]
 for k,(ax,rgb_img) in enumerate([(ax_a,rgb_def),(ax_b,rgb_nj)]):
     ax.imshow(rgb_img,origin='lower',interpolation='nearest',aspect='equal')
     ax.set(xlim=(9.5,34.5),ylim=ylim_img,xticks=[],yticks=[])
@@ -105,6 +113,12 @@ for k,(ax,rgb_img) in enumerate([(ax_a,rgb_def),(ax_b,rgb_nj)]):
     ax.plot([11.0,16.0],[ylim_img[0]+1.4,ylim_img[0]+1.4],color='white',lw=1.5)
     ax.text(13.5,ylim_img[0]+1.95,'5 px (0.55")',ha='center',va='bottom',color='white',size=7.8)
     title(ax,['(a)  5-band RGB / jump detection on','(b)  5-band RGB / jump detection off'][k])
+    for (px,py),mk,col_hi,tag,(tx,ty) in pts_spec:
+        ax.plot(px,py,marker=mk,ms=7.0,mfc='none',mec='black',mew=2.3,zorder=6)
+        ax.plot(px,py,marker=mk,ms=7.0,mfc='none',mec=col_hi,mew=1.25,zorder=7)
+        ax.annotate(tag,xy=(px,py),xytext=(tx,ty),color=col_hi,fontsize=6.9,fontweight='bold',
+                    ha='center',va='center',path_effects=[pe.withStroke(linewidth=1.6,foreground='black')],
+                    arrowprops=dict(arrowstyle='-',color=col_hi,lw=.75,shrinkA=1.5,shrinkB=4.8,alpha=.9))
 ax_a.annotate('F184 cosmic ray\n(rejected)',xy=(31.2,22.8),xytext=(28.8,27.5),color='#cbd5e1',fontsize=7.0,ha='center',
               arrowprops=dict(arrowstyle='->',color='#94a3b8',lw=.8))
 ax_b.annotate('F184 cosmic ray\n(unrejected)',xy=(31.2,23.2),xytext=(28.8,27.5),color='#fb923c',fontsize=7.0,ha='center',
